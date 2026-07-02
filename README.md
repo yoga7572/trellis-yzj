@@ -5,24 +5,32 @@ Trellis 自定义 registry（官方 `-r` 通道），固化 yzj 范本工作流�
 
 ## 用法
 
-### 新项目初始化（⑦ 工作流一步到位）
+### 新项目初始化（2026-07-03 端到端实测通过的两步式）
 
 ```bash
 cd <新项目>          # 根目录必须有 .git
-trellis init --claude --codex -r git@github.com:yoga7572/trellis-yzj --workflow yzj-native -y
-# 然后跑七步 SOP 的其余六步（①②④⑤⑥ 自动 + ③ 手跑）：
+trellis init --claude --codex -y
+trellis workflow -t yzj-native -m git@github.com:yoga7572/trellis-yzj -f
+# 然后跑七步 SOP 的其余步骤（①②④⑤⑥ 自动 + ③ 手跑，⑦ 上面已带）：
 python3 ~/.claude/scripts/apply-trellis-sop.py --apply <新项目路径>
 ```
 
-⚠️ registry 源必须写 `git@github.com:` SSH 形式（本机 GitHub HTTPS 断，
-SSH 形式触发 trellis 的 preferGit 路径 = shallow clone 走 ~/.ssh/config 别名）。
+⚠️ 两个实测坑：
+- registry 源必须写 `git@github.com:` SSH 形式（本机 GitHub HTTPS 断，SSH 形式
+  触发 trellis 的 preferGit 路径 = shallow clone 走 ~/.ssh/config 别名）。
+- **不要**在 `init -y` 时直接挂 `-r`：init 会把 registry 当 spec 模板市场，
+  非交互模式下强制要求 `--template <id>`，而本仓只有 workflow 模板，必报错。
+  workflow 拉取走 `trellis workflow -t <id> -m <源>` 子命令。
 
 ### 已有项目切换工作流
 
 ```bash
 cd <项目>
-trellis workflow yzj-native -r git@github.com:yoga7572/trellis-yzj
+trellis workflow -t yzj-native -m git@github.com:yoga7572/trellis-yzj
 ```
+（不加 `-f` 时改过的 workflow.md 会逐文件询问；换模板后该文件从
+`.template-hashes.json` 移除，成为 user-managed，`trellis update` 永不覆盖——
+临时目录实测验证过。）
 
 ## 关键机制（源码坐实，0.6.5）
 
