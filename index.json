@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "yzj-native",
+      "type": "workflow",
+      "name": "yzj 范本工作流",
+      "description": "native 工作流的 yzj 本地化：Phase 3.4 改 plan-only（AI 只出 commit 分组计划，人工 review diff 后自行提交；唯一例外=精确暗语「代提交」）。基于 trellis 0.6.5 native 模板。",
+      "path": "workflows/yzj-native.md",
+      "tags": ["yzj", "plan-only-commit"]
+    }
+  ]
+}
