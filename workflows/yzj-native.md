@@ -160,6 +160,7 @@ Phase 3: Finish  → verify, update spec, commit, and wrap up
 - `prd.md` — requirements, constraints, and acceptance criteria. Do not put technical design or execution checklists here.
 - `design.md` — technical design for complex tasks: boundaries, contracts, data flow, tradeoffs, compatibility, rollout / rollback shape.
 - `implement.md` — execution plan for complex tasks: ordered checklist, validation commands, review gates, and rollback points.
+  - **Acceptance checklist is flip-only（yzj 结构闸，源自官方 feature-list 范式）**: during execution the AI may only flip `[ ]` → `[x]`（附一句证据：命令输出/文件路径）。**不许删除或改写条目文字**——需求变了就回 Phase 1 改 `prd.md`，然后追加新条目并把旧条目标注 `~~superseded~~`。这防两个官方实证的失败模式：提前宣布完工、半途改判据。
 - `implement.jsonl` / `check.jsonl` — spec and research manifests for sub-agent context. They do not replace `implement.md`.
 - Lightweight tasks may be PRD-only. Complex tasks must have `prd.md`, `design.md`, and `implement.md` before `task.py start`.
 
@@ -225,6 +226,7 @@ Sub-agent dispatch protocol applies to all platforms and all sub-agents, includi
 [workflow-state:in_progress]
 Tools: `trellis-implement` / `trellis-research` are sub-agent types only (Task/Agent tool, NOT Skill; there is no skill by these names). `trellis-update-spec` is a skill. `trellis-check` exists as both; prefer the Agent form when verifying after code changes.
 Flow: `trellis-implement` -> `trellis-check` -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
+Acceptance checklist in `implement.md` is flip-only: only flip `[ ]` -> `[x]` with evidence; never delete or reword items mid-execution (requirement change -> back to Phase 1, append new item, mark old one superseded).
 Main-session default: dispatch implement/check sub-agents. Sub-agent self-exemption: if already running as `trellis-implement`, do NOT spawn another `trellis-implement` or `trellis-check`; if already running as `trellis-check`, do NOT spawn another `trellis-check` or `trellis-implement`. Dispatch is main session only.
 Dispatch prompt starts with `Active task: <task path from task.py current>`. Read context: jsonl entries -> `prd.md` -> `design.md if present` -> `implement.md if present`.
 [/workflow-state:in_progress]
@@ -237,6 +239,7 @@ Dispatch prompt starts with `Active task: <task path from task.py current>`. Rea
 [workflow-state:in_progress-inline]
 Flow: `trellis-before-dev` -> edit -> `trellis-check` -> validation -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
 Do not dispatch implement/check sub-agents in inline mode.
+Acceptance checklist in `implement.md` is flip-only: only flip `[ ]` -> `[x]` with evidence; never delete or reword items mid-execution (requirement change -> back to Phase 1, append new item, mark old one superseded).
 Read context: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant spec/research loaded by skills.
 [/workflow-state:in_progress-inline]
 
@@ -554,6 +557,8 @@ If issues are found → fix → re-check, until green.
 [/codex-inline, Kilo, Antigravity, Devin]
 
 **Final pass (before Phase 3.4 commit)**: the last 2.2 of a task must run full-scope, not just on the latest implement chunk. List all affected packages with `python3 ./.trellis/scripts/get_context.py --mode packages`, then load each package's spec index Quality Check section. This catches cross-layer / multi-package issues a mid-iteration local 2.2 cannot.
+
+**Acceptance gate（yzj 结构闸）**: the final pass must also walk `implement.md`'s acceptance checklist item by item — every item either flipped `[x]` with evidence, or explicitly reported to the user as not done. A task with unflipped items is NOT ready for Phase 3.4; "看起来都做完了" without walking the checklist is exactly the premature-completion failure mode this gate exists to block.
 
 #### 2.3 Rollback `[on demand]`
 
