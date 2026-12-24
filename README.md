@@ -1,7 +1,16 @@
 # trellis-yzj — 个人 Trellis 模板仓
 
+A personal workflow template for [Trellis](https://github.com/mindfold-ai/Trellis): the AI plans the commits, and a person reviews the diff and commits.
+
 Trellis 自定义 registry（官方 `-r` 通道），固化 yzj 范本工作流。
-配套完整调优 SOP 见 `~/.claude/TRELLIS-TUNING-SOP.md`。
+
+## 来源与授权
+
+- `workflows/yzj-native.md` 改自 [mindfold-ai/Trellis](https://github.com/mindfold-ai/Trellis) 0.6.5 的 native 工作流模板，上游授权为 AGPL-3.0。
+- 相对上游的改动（2026-07-02、07-03）：
+  - Phase 3.4 改为 plan-only：AI 只给出 commit 分组计划，人工 review diff 后自行提交；唯一例外是精确暗语「代提交」。
+  - 验收清单 flip-only：执行中只能把 `[ ]` 勾成 `[x]` 并附证据，不能删改条目；收尾时逐条核对。
+- 本仓同样以 AGPL-3.0 发布，全文见 [LICENSE](LICENSE)。
 
 ## 用法
 
@@ -11,13 +20,13 @@ Trellis 自定义 registry（官方 `-r` 通道），固化 yzj 范本工作流�
 cd <新项目>          # 根目录必须有 .git
 trellis init --claude --codex -y
 trellis workflow -t yzj-native -m git@github.com:yoga7572/trellis-yzj -f
-# 然后跑七步 SOP 的其余步骤（①②④⑤⑥ 自动 + ③ 手跑，⑦ 上面已带）：
-python3 ~/.claude/scripts/apply-trellis-sop.py --apply <新项目路径>
 ```
+
+本仓只提供工作流模板。hooks、skills、config 的调优我用一份本机脚本做，不在本仓内。
 
 ⚠️ 两个实测坑：
 - registry 源必须写 `git@github.com:` SSH 形式（本机 GitHub HTTPS 断，SSH 形式
-  触发 trellis 的 preferGit 路径 = shallow clone 走 ~/.ssh/config 别名）。
+  触发 trellis 的 preferGit 路径 = shallow clone 走本机 SSH 配置里的别名）。
 - **不要**在 `init -y` 时直接挂 `-r`：init 会把 registry 当 spec 模板市场，
   非交互模式下强制要求 `--template <id>`，而本仓只有 workflow 模板，必报错。
   workflow 拉取走 `trellis workflow -t <id> -m <源>` 子命令。
@@ -37,7 +46,7 @@ trellis workflow -t yzj-native -m git@github.com:yoga7572/trellis-yzj
 - **非 native 的 workflow id 会从 `.template-hashes.json` 移除**（user-managed
   契约，`workflow-resolver.js:24`）→ `trellis update` 永不覆盖 yzj-native。
 - registry 只支持 `type: "workflow"`（workflow.md）和 `type: "spec"`（spec 模板）
-  两类；hooks/skills/config 的调优仍由 apply-trellis-sop.py 负责。
+  两类；hooks/skills/config 的调优不在 registry 的范围内。
 
 ## 维护
 
